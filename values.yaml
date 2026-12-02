@@ -34,7 +34,9 @@ secrets:
     extraExistingSecrets: []
     data:
       # DATABASE_URL will be templated in secret.yaml for internal PostgreSQL (if empty)
-      # For external PostgreSQL, override with your external connection string
+      # For external PostgreSQL, override with your external connection string,
+      # or leave it empty and set database.url in the app config instead
+      # (the Secret then carries no DATABASE_URL key)
       DATABASE_URL: ""
       SYSTEM_API_KEY: ""
       # If you're using stripe for payment, you'll also want:
