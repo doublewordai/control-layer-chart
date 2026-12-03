@@ -111,9 +111,11 @@ spec:
             must win over anything not yet updated at PreSync time.
           */}}
           envFrom:
+            {{- if .Values.secrets.controlLayer.enabled }}
             - secretRef:
                 name: {{ include "control-layer.secretName" . }}
                 optional: true
+            {{- end }}
             {{- range .Values.secrets.controlLayer.extraExistingSecrets }}
             - secretRef:
                 name: {{ . | quote }}

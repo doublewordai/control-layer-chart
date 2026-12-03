@@ -68,13 +68,17 @@ spec:
             - name: http
               containerPort: {{ $root.Values.service.port }}
               protocol: TCP
+          {{- if or $root.Values.secrets.controlLayer.enabled $root.Values.secrets.controlLayer.extraExistingSecrets }}
           envFrom:
+            {{- if $root.Values.secrets.controlLayer.enabled }}
             - secretRef:
                 name: {{ include "control-layer.secretName" $root }}
+            {{- end }}
             {{- range $root.Values.secrets.controlLayer.extraExistingSecrets }}
             - secretRef:
                 name: {{ . | quote }}
             {{- end }}
+          {{- end }}
           env:
             {{- /* Database pool overrides for fusillade */}}
             {{- range $key, $value := (get $database "pool" | default dict) }}

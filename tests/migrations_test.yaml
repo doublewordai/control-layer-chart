@@ -192,6 +192,25 @@ tests:
           path: data["control-layer-config.yaml"]
           pattern: "port: 3001"
 
+  - it: loads no chart secret and copies none into the hook secret when the secret is disabled
+    set:
+      migrations.job.enabled: true
+      postgresql.enabled: false
+      secrets.controlLayer.enabled: false
+      secrets.controlLayer.data.API_KEY: "test-key"
+      secrets.controlLayer.extraExistingSecrets:
+        - staging-runtime
+    asserts:
+      - template: migrations/job.yaml
+        equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: staging-runtime
+      - template: migrations/secret.yaml
+        hasDocuments:
+          count: 0
+
   - it: always loads the primary secret first, optionally, then extras
     set:
       migrations.job.enabled: true
