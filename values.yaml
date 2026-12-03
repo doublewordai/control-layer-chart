@@ -24,6 +24,10 @@ serviceAccount:
 # Service-specific secrets configuration
 secrets:
   controlLayer:
+    # Set false when the pods get every credential some other way (a secrets
+    # file, for example): no Secret is rendered and no pod loads one, apart
+    # from extraExistingSecrets.
+    enabled: true
     # Reuse a Secret managed outside this chart. When set, secret.yaml is not
     # rendered and all control-layer/Fusillade pods load this Secret instead.
     # The Secret must contain DATABASE_URL and any other required runtime keys.

@@ -41,6 +41,15 @@ tests:
             secretRef:
               name: externally-managed-runtime
 
+  - it: should load no chart secret when the control-layer secret is disabled
+    template: fusillade/deployment.yaml
+    set:
+      fusillade.enabled: true
+      secrets.controlLayer.enabled: false
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].envFrom
+
   - it: should load control layer overlay secrets in order
     template: fusillade/deployment.yaml
     set:

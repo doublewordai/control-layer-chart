@@ -232,12 +232,13 @@ app.kubernetes.io/component: migrations
 {{/*
 Credentials for the migration Job's hook-phase Secret, as YAML: the non-empty
 entries of secrets.controlLayer.data (skipped entirely when the chart Secret
-is not rendered, i.e. an existingSecret is in use) overlaid with the non-empty
+is not rendered: an existingSecret is in use, or secrets.controlLayer.enabled
+is false) overlaid with the non-empty
 entries of migrations.job.secretData.
 */}}
 {{- define "control-layer.migrations.secretData" -}}
 {{- $data := dict -}}
-{{- if not .Values.secrets.controlLayer.existingSecret -}}
+{{- if and .Values.secrets.controlLayer.enabled (not .Values.secrets.controlLayer.existingSecret) -}}
 {{- range $key, $value := .Values.secrets.controlLayer.data -}}
 {{- if $value -}}{{- $_ := set $data $key $value -}}{{- end -}}
 {{- end -}}
@@ -380,13 +381,17 @@ options renders byte-for-byte the same template as before this helper existed.
               containerPort: {{ $port.containerPort }}
               protocol: TCP
             {{- end }}
+          {{- if or $root.Values.secrets.controlLayer.enabled $root.Values.secrets.controlLayer.extraExistingSecrets }}
           envFrom:
+            {{- if $root.Values.secrets.controlLayer.enabled }}
             - secretRef:
                 name: {{ include "control-layer.secretName" $root }}
+            {{- end }}
             {{- range $root.Values.secrets.controlLayer.extraExistingSecrets }}
             - secretRef:
                 name: {{ . | quote }}
             {{- end }}
+          {{- end }}
           env:
             {{- if $root.Values.modelProvisioning.enabled }}
             - name: DWCTL_MODEL_PROVISIONING__ENABLED

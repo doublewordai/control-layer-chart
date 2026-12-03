@@ -66,6 +66,27 @@ tests:
             secretRef:
               name: externally-managed-runtime
 
+  - it: should load no chart secret when the control-layer secret is disabled
+    template: deployment.yaml
+    set:
+      secrets.controlLayer.enabled: false
+      secrets.controlLayer.extraExistingSecrets:
+        - rotated-database
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: rotated-database
+
+  - it: should have no envFrom sources when the secret is disabled and there are no extras
+    template: deployment.yaml
+    set:
+      secrets.controlLayer.enabled: false
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].envFrom
+
   - it: should load overlay secrets after the primary secret
     template: deployment.yaml
     set:
